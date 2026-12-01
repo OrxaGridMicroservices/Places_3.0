@@ -35,6 +35,9 @@ def seed_default_place_types(db: Session):
 
     place_types = load_seed_data(PLACE_TYPES_SEED_FILE, "place_types")
     logging.debug(f'{place_types=}')
+    """
+    [{'name': 'Country'}, {'name': 'State'}, {'name': 'City'}, {'name': 'asset'}]
+    """
 
     if not place_types:
         return
@@ -46,6 +49,9 @@ def seed_default_place_types(db: Session):
         rows.append({"name": item["name"]})
 
     logging.debug(f"{rows=}")
+    """
+    rows=[{'name': 'Country'}, {'name': 'State'}, {'name': 'City'}, {'name': 'asset'}]
+    """
 
     db.execute(
         insert(PlaceType),

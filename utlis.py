@@ -130,5 +130,8 @@ def load_seed_data(path: Path, key: str) -> list[dict]:
     seed_data = data.get(key, [])
 
     logging.debug(f"{seed_data=}")
+    """
+    [{'name': 'Country'}, {'name': 'State'}, {'name': 'City'}, {'name': 'asset'}]
+    """
 
     return seed_data
