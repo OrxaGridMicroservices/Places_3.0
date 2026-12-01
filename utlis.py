@@ -1,3 +1,7 @@
+import logging
+from pathlib import Path
+
+import yaml
 from sqlalchemy import func
 from sqlalchemy.sql.elements import ColumnElement
 
@@ -113,3 +117,18 @@ def build_geometry(
         geometry,
         4326,
     )
+
+
+def load_seed_data(path: Path, key: str) -> list[dict]:
+    """Load the list stored under `key` in a YAML seed file."""
+
+    logging.debug(f"Loading seed data from {path} (key={key})")
+
+    with open(path, encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+
+    seed_data = data.get(key, [])
+
+    logging.debug(f"{seed_data=}")
+
+    return seed_data
