@@ -1,4 +1,5 @@
 import logging
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -19,7 +20,9 @@ from utlis import load_seed_data
 router = APIRouter(prefix="/places/types", tags=["place/types"])
 
 # Get the path of the default place types YAML file
-PLACE_TYPES_SEED_FILE = Path(__file__).resolve().parent.parent / "place_types.yaml"
+SEED_PLACE_TYPES_FILE = Path(
+    os.getenv("SEED_PLACE_TYPES_FILE", default="/data/place_types.yaml")
+)
 
 
 # https://docs.sqlalchemy.org/en/20/core/connections.html#engine-insertmanyvalues
@@ -33,7 +36,13 @@ def seed_default_place_types(db: Session):
     if table_has_data:
         return
 
-    place_types = load_seed_data(PLACE_TYPES_SEED_FILE, "place_types")
+    if not SEED_PLACE_TYPES_FILE.is_file():
+        logging.warning(
+            f"Place types seed file not found: {SEED_PLACE_TYPES_FILE}, skipping seed"
+        )
+        return
+
+    place_types = load_seed_data(SEED_PLACE_TYPES_FILE, "place_types")
     logging.debug(f'{place_types=}')
     """
     [{'name': 'Country'}, {'name': 'State'}, {'name': 'City'}, {'name': 'asset'}]
