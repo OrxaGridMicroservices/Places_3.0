@@ -1,5 +1,8 @@
 import logging
+import os
+from pathlib import Path
 from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import delete, insert, select, update
 from sqlalchemy.orm import Session
@@ -12,15 +15,15 @@ from response_models.place_types_model import (
     PlaceTypeListResponse,
     PlaceTypeDeleteResponse,
 )
+from utlis import load_seed_data
 
 router = APIRouter(prefix="/places/types", tags=["place/types"])
 
-DEFAULT_PLACE_TYPES = [
-    {"name": "Country"},
-    {"name": "State"},
-    {"name": "City"},
-    {"name": "asset"},
-]
+# Get the path of the default place types YAML file
+SEED_PLACE_TYPES_FILE = Path(
+    os.getenv("SEED_PLACE_TYPES_FILE", default="/data/place_types.yaml")
+)
+
 
 # https://docs.sqlalchemy.org/en/20/core/connections.html#engine-insertmanyvalues
 def seed_default_place_types(db: Session):
@@ -33,9 +36,35 @@ def seed_default_place_types(db: Session):
     if table_has_data:
         return
 
+    if not SEED_PLACE_TYPES_FILE.is_file():
+        logging.warning(
+            f"Place types seed file not found: {SEED_PLACE_TYPES_FILE}, skipping seed"
+        )
+        return
+
+    place_types = load_seed_data(SEED_PLACE_TYPES_FILE, "place_types")
+    logging.debug(f'{place_types=}')
+    """
+    [{'name': 'Country'}, {'name': 'State'}, {'name': 'City'}, {'name': 'asset'}]
+    """
+
+    if not place_types:
+        return
+
+    # Extract place type names
+    rows = []
+
+    for item in place_types:
+        rows.append({"name": item["name"]})
+
+    logging.debug(f"{rows=}")
+    """
+    rows=[{'name': 'Country'}, {'name': 'State'}, {'name': 'City'}, {'name': 'asset'}]
+    """
+
     db.execute(
         insert(PlaceType),
-        DEFAULT_PLACE_TYPES,
+        rows,
     )  # Insert default types
 
     db.commit()  # Save the insert

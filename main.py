@@ -11,6 +11,10 @@ from routers.places_types import (
     seed_default_place_types,
 )
 
+# Configure logging (before anything logs)
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 # Create tables
 Base.metadata.create_all(engine)
 
@@ -19,10 +23,6 @@ with SessionLocal() as db:
     seed_default_place_types(db)
 
 app = FastAPI()
-
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
 
 # Include routers
 app.include_router(places_types_router)
