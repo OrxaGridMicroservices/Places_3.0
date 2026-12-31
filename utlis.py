@@ -3,6 +3,7 @@ from pathlib import Path
 
 import yaml
 from sqlalchemy import func
+from sqlalchemy.dialects.postgresql import array
 from sqlalchemy.sql.elements import ColumnElement
 
 from request_models.places_model import (
@@ -48,7 +49,7 @@ def make_linestring_geometry(
         for coordinate in data
     ]
 
-    return func.ST_MakeLine(points)
+    return func.ST_MakeLine(array(points))
 
 # https://postgis.net/docs/ST_MakePolygon.html
 def make_polygon_geometry(
@@ -74,7 +75,7 @@ def make_polygon_geometry(
         for coordinate in data
     ]
 
-    ring = func.ST_MakeLine(points)
+    ring = func.ST_MakeLine(array(points))
 
     return func.ST_MakePolygon(ring)
 
