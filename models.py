@@ -26,9 +26,11 @@ class Place(Base):
     )
 
     # Names may repeat as long as the geometry differs.
+    # link to documentation
+    # https://docs.sqlalchemy.org/en/21/core/constraints.html#sqlalchemy.schema.Index
     __table_args__ = (
         Index(
-            "uq_places_name_geom",
+            "uq_places_name_geom",  # name of the new index; the columns follow
             "name",
             "geom",
             unique=True,
